@@ -124,19 +124,28 @@ const useHooksWithLeads = () => {
         //   onSelect={onSelect}
         //   data={row}
         // />
+        // Approval only happens through the lead sheet upload, which is what
+        // credits the partner's wallet; setting "approved" here used to mark a
+        // lead approved without paying for it. Approved or paid leads are
+        // shown but cannot be changed from this list.
         <select
           onChange={(e) => onSelect(e.target.value, row)}
           className="form-select "
-          disabled={!access?.lead?.edit}
-          value={row?.isComplete ?? "pending"}
+          disabled={
+            !access?.lead?.edit ||
+            row?.isComplete === "approved" ||
+            row?.status === "settled"
+          }
+          value={row?.isComplete || "pending"}
         >
-          {["pending", "approved", "rejected"]?.map((item, i) => {
-            return (
-              <option key={i} value={item}>
-                {item}
-              </option>
-            );
-          })}
+          {row?.isComplete === "approved" ? (
+            <option value="approved">approved</option>
+          ) : null}
+          {["pending", "rejected"].map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
         </select>
       ),
     },
@@ -162,7 +171,15 @@ const useHooksWithLeads = () => {
     if (!isConfirmed) {
       return;
     }
-    axios.post(apis.rejectLead, { id: data?._id, status: value }).then((e) => {
+    axios.post(apis.rejectLead, { id: data?._id, status: value })
+      .catch((err) => {
+        setToastData({
+          message:
+            err?.response?.data?.message || "Could not update this lead",
+          color: "red",
+        });
+      })
+      .then((e) => {
       let params = "search=" + "";
 
       if (searchFilterData?.from) {

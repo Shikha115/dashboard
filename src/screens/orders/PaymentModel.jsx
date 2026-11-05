@@ -31,13 +31,21 @@ const PaymentModel = ({
     axios
       .post(apis.settlePaymentOffline, { paymentIds: selection })
       .then((e) => {
-        // console.log(e.data);
+        const results = e?.data?.results || [];
+        // Only payouts the server actually settled go into the bank transfer
+        // file. Duplicates, already-paid or missing-bank-details results are
+        // reported here instead, so they can never be paid from the sheet.
+        const settled = results.filter((r) => r?.status === true);
+        const skipped = results.filter((r) => r?.status !== true);
+        if (settled.length) generateExcel(settled);
         setToastData({
-          message: "Payment Settled Succesfully",
-          color: "green",
+          message: skipped.length
+            ? `${settled.length} settled, ${skipped.length} not paid: ` +
+              skipped.map((r) => r?.message).filter(Boolean).join(" | ")
+            : `${settled.length} payment(s) settled`,
+          color: skipped.length ? "red" : "green",
         });
         setSelection([]);
-        generateExcel(e.data.results);
         onRefresh();
       })
       .catch((err) => {
