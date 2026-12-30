@@ -4,7 +4,7 @@ import axios from "axios";
 import _ from "lodash";
 import { apis } from "../../utils/URL";
 import useToastStore from "../../store/toastStore";
-import { uploadFileToServer } from "../../components/ImageUpload";
+import { uploadFileToServer, IMAGE_ACCEPT } from "../../components/ImageUpload";
 import { images } from "../../components/Images";
 import { LANGUAGES } from "../../utils/languages";
 
@@ -53,6 +53,8 @@ const EditUserModal = ({
         });
       } catch (error) {
         console.error("File upload failed:", error);
+        setToastData({ message: error.message, color: "red" });
+        e.target.value = "";
       }
     }
   };
@@ -77,6 +79,8 @@ const EditUserModal = ({
         }));
       } catch (error) {
         console.error("File upload failed:", error);
+        setToastData({ message: error.message, color: "red" });
+        e.target.value = "";
       }
     }
   };
@@ -187,6 +191,7 @@ const EditUserModal = ({
             <div className="user-bank-img">
               <input
                 type="file"
+                accept={IMAGE_ACCEPT}
                 className="form-control"
                 disabled={denyAccess}
                 onChange={(e) => handleInputChangeImage(e, "profile_image")}
@@ -303,6 +308,7 @@ const EditUserModal = ({
                 <div className="user-bank-img">
                   <input
                     type="file"
+                    accept={IMAGE_ACCEPT}
                     className="form-control"
                     disabled={denyAccess}
                     onChange={(e) =>
